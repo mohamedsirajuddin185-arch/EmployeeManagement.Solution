@@ -11,8 +11,10 @@ namespace EmployeeManagement.WebAPI.Controllers;
 [Route("api/employees")]
 public class HomeController : ControllerBase
 {
+    //Field declaration
     private readonly IEmployeeServices _employeeServices;
 
+    //constructor
     public HomeController(IEmployeeServices employeeServices)
     {
         _employeeServices = employeeServices;

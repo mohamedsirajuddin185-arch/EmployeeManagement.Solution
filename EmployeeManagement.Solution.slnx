@@ -1,3 +1,3 @@
 <Solution>
-  <Project Path="EmployeeManagement.WebAPI/EmployeeManagement.WebAPI.csproj" />
+  <Project Path="EmployeeManagement.Api/EmployeesManagement.Api.csproj" />
 </Solution>
