@@ -71,7 +71,7 @@ namespace EmployeesManagement.Api.Services
                 await connection.ExecuteAsync(
                     "CreateEmployee",
                     new
-                    {  
+                    {
                         employee.Name,
                         employee.Email,
                         employee.Role,
