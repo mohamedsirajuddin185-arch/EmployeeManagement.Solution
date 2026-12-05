@@ -2,6 +2,7 @@
 using System.Data;
 using EmployeesManagement.Api.ConnectionSql;
 using EmployeesManagement.Api.Models;
+using EmployeesManagement.Api.Repositories;
 using EmployeesManagement.Api.RepositoryContracts;
 
 namespace EmployeesManagement.Api.Repositories
@@ -62,7 +63,9 @@ namespace EmployeesManagement.Api.Repositories
             return employees;
         }
 
-        public async Task<Employee> GetEmployeeById(Guid id)
+       
+
+        public async Task<Employee?> GetEmployeeById(Guid id)
         {
             using var connection = _sqlConnection.CreateConnection();
 
@@ -96,6 +99,19 @@ namespace EmployeesManagement.Api.Repositories
                 commandType: CommandType.StoredProcedure
                 );
             return employee;
+        }
+        public async Task<Employee?> GetEmployeeByEmail(string email)
+        {
+            using var connection = _sqlConnection.CreateConnection();
+
+            return await connection.QueryFirstOrDefaultAsync<Employee>(
+              "GetEmployeeByEmail",
+              new
+              {
+                  Email = email
+              },
+              commandType: CommandType.StoredProcedure
+            );
         }
     }
 }

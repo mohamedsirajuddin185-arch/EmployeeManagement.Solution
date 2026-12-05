@@ -4,6 +4,7 @@ using EmployeesManagement.Api.Models;
 using EmployeesManagement.Api.ServiceContracts;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Data;
+using EmployeesManagement.Api.RepositoryContracts;
 
 
 namespace EmployeesManagement.Api.Services
@@ -11,13 +12,13 @@ namespace EmployeesManagement.Api.Services
     public class EmployeeService : IEmployeeServices
     {
         //private Feild
-        private readonly SqlConnectionFactory _sqlConnection;
+        private readonly IEmployeeRepository _repository;
         private readonly ILogger<EmployeeService> _logger;
 
         //Constructor dependency injection
-        public EmployeeService(SqlConnectionFactory sqlConnectionFactory, ILogger<EmployeeService> logger)
+        public EmployeeService(IEmployeeRepository repository, ILogger<EmployeeService> logger)
         {
-            _sqlConnection = sqlConnectionFactory;
+            _repository = repository ;
             _logger = logger;
         }
 
@@ -25,18 +26,14 @@ namespace EmployeesManagement.Api.Services
         {
             try
             {
-                using var connection = _sqlConnection.CreateConnection();
+                var employees = await _repository.GetAllEmployees();//repository object reference
 
-                var employee = await connection.QueryAsync<Employee>(
-                    "GetAllEmployees",
-                    commandType: CommandType.StoredProcedure
-                    );
-                return employee.ToList();
+                return employees.ToList();
             }
             catch(Exception ex)
             {
                 //i will change it to logError its just for information
-                _logger.LogInformation(ex.Message);
+                _logger.LogError(ex,"Error while getting all employees");
                 throw;
             }
         }
@@ -45,19 +42,16 @@ namespace EmployeesManagement.Api.Services
         {
             try
             {
-                using var connection = _sqlConnection.CreateConnection();
+                if(employeeId == null)
+                {
+                    return null;
+                }
 
-                return await connection.QueryFirstOrDefaultAsync<Employee>(
-                    "GetEmployeeById",
-                    new
-                    {
-                        EmployeeId = employeeId,
-                    },
-                    commandType: CommandType.StoredProcedure
-                    );
+                return await _repository.GetEmployeeById(employeeId.Value);
+                   
             }catch(Exception ex)
             {
-                _logger.LogInformation(ex.Message);
+                _logger.LogError(ex, "Error while getting employee by ID");
                 throw;
             }
         }
@@ -66,27 +60,13 @@ namespace EmployeesManagement.Api.Services
         {
             try
             {
-                using var connection = _sqlConnection.CreateConnection();
-
-                await connection.ExecuteAsync(
-                    "CreateEmployee",
-                    new
-                    {
-                        employee.Name,
-                        employee.Email,
-                        employee.Role,
-                        employee.Salary
-                    },
-                    commandType: CommandType.StoredProcedure
-                );
-
-            }catch(Exception ex)
+               return await _repository.CreatEmployee(employee);
+            }
+            catch(Exception ex)
             {
                 _logger.LogInformation(ex.Message);
                 throw;
             }
-           
-             return employee;
         }
 
         public async Task<Employee> UpdateEmployee(Employee employee, Guid employeeId)
@@ -94,24 +74,11 @@ namespace EmployeesManagement.Api.Services
             try
             {
                 employee.EmployeeId = employeeId;
-                using var connection = _sqlConnection.CreateConnection();
-                await connection.ExecuteAsync(
-                    "UpdateEmployee",
-                    new
-                    {
-                        employee.EmployeeId,
-                        employee.Name,
-                        employee.Email,
-                        employee.Role,
-                        employee.Salary
-                    },
-                    commandType: CommandType.StoredProcedure
-                    );
-                return employee;
+                return await _repository.UpdateEmployee(employee, employeeId);
             }
             catch(Exception ex)
             {
-                _logger.LogInformation(ex.Message);
+                _logger.LogError(ex, "Error while Updating employee");
                 throw;
             }
            
@@ -123,23 +90,14 @@ namespace EmployeesManagement.Api.Services
                 if (employeeId == null)
                 {
                     return false;//stop here
-                }
-               
-                using var connection = _sqlConnection.CreateConnection();
 
-                var rowAffected = await connection.ExecuteAsync(
-                      "DeleteEmployee",
-                  new
-                  {
-                      EmployeeId = employeeId
-                  },
-                  commandType: CommandType.StoredProcedure
-                  );
-                return rowAffected > 0;
+                }
+                return await _repository.DeleteEmployee(employeeId.Value);
+               
             }
             catch(Exception ex)
             {
-                _logger.LogInformation(ex.Message);
+                _logger.LogError(ex, "Error while Deleting employee");
                 throw;
             } 
         }
@@ -148,20 +106,12 @@ namespace EmployeesManagement.Api.Services
         {
             try
             {
-                using var connection = _sqlConnection.CreateConnection();
-                var employeeEmail = await connection.QueryFirstOrDefaultAsync<Employee>(
-                     "GetEmployeeByEmail",
-                     new
-                     {
-                         Email = email,
-                     },
-                     commandType: CommandType.StoredProcedure
-                     );
-                return employeeEmail;
+                return await _repository.GetEmployeeByEmail(email);
 
-            }catch(Exception ex)
+            }
+            catch(Exception ex)
             {
-                _logger.LogInformation(ex.Message);
+                _logger.LogError(ex, "Error while getting employee by email");
                 throw;
             }
           

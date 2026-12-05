@@ -1,6 +1,8 @@
 using EmployeesManagement.Api.ConnectionSql;
 using EmployeesManagement.Api.ServiceContracts;
 using EmployeesManagement.Api.Services;
+using EmployeesManagement.Api.RepositoryContracts;
+using EmployeesManagement.Api.Repositories;
 namespace EmployeeManagement.Api
 {
     public class Program
@@ -19,6 +21,7 @@ namespace EmployeeManagement.Api
 
             builder.Services.AddScoped<IEmployeeServices, EmployeeService>();
 
+            builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 
             var app = builder.Build();
 
