@@ -1,8 +1,6 @@
 ﻿using Dapper;
-using EmployeesManagement.Api.ConnectionSql;
 using EmployeesManagement.Api.Models;
 using EmployeesManagement.Api.ServiceContracts;
-using Microsoft.AspNetCore.Http.HttpResults;
 using System.Data;
 using EmployeesManagement.Api.RepositoryContracts;
 

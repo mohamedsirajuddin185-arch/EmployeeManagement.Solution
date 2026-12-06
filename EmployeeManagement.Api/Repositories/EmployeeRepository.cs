@@ -2,7 +2,6 @@
 using System.Data;
 using EmployeesManagement.Api.ConnectionSql;
 using EmployeesManagement.Api.Models;
-using EmployeesManagement.Api.Repositories;
 using EmployeesManagement.Api.RepositoryContracts;
 
 namespace EmployeesManagement.Api.Repositories
