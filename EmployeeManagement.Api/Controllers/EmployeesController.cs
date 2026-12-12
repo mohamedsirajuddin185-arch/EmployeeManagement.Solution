@@ -1,12 +1,13 @@
 ﻿using EmployeesManagement.Api.DTOs;
 using EmployeesManagement.Api.Models;
 using EmployeesManagement.Api.ServiceContracts;
-
-//using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeesManagement.Api.Controllers
 {
+    //Attributes
+    [Authorize]
     [ApiController]
     [Route("api/employee")]
 
@@ -162,7 +163,7 @@ namespace EmployeesManagement.Api.Controllers
 
             return Ok(employeeEmail);
         }
-
+  
 
     }
 }
