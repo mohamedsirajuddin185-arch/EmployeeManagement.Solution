@@ -2,6 +2,7 @@
 using EmployeesManagement.Api.ConnectionSql;
 using EmployeesManagement.Api.Models;
 using EmployeesManagement.Api.RepositoryContracts;
+using System.Data;
 
 namespace EmployeesManagement.Api.Repositories
 {
@@ -21,8 +22,12 @@ namespace EmployeesManagement.Api.Repositories
             using var connection = _sqlConnection.CreateConnection();
 
             var user = await connection.QueryFirstOrDefaultAsync<User>(
-                @"SELECT * FROM Users WHERE Email = @Email",
-                new { Email = email }
+               "GetUserByEmail",
+                new
+                { 
+                    Email = email 
+                },
+                commandType:CommandType.StoredProcedure
             );
 
             return user;
@@ -30,19 +35,17 @@ namespace EmployeesManagement.Api.Repositories
 
         // Register new user
         public async Task<User?> RegisterUser(User user)
-        {
+        { 
             using var connection = _sqlConnection.CreateConnection();
 
             var createdUser = await connection.QuerySingleAsync<User>(
-                @"INSERT INTO dbo.Users (Email,PasswordHash)
-                 OUTPUT INSERTED.UserId, INSERTED.Email,
-                 INSERTED.PasswordHash, INSERTED.CreatedAt
-                 VALUES (@Email, @PasswordHash)",
+                "RegisterUser",
                 new
                 {
                     user.Email,
                     user.PasswordHash
-                }
+                },
+                commandType:CommandType.StoredProcedure
             );
             return createdUser;
         }

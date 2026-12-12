@@ -9,8 +9,8 @@ namespace EmployeesManagement.Api.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
-
-        public AuthController(IAuthService authService)
+   
+        public AuthController(IAuthService authService,ILogger<AuthController> logger)
         {
             _authService = authService;
         }
@@ -19,18 +19,44 @@ namespace EmployeesManagement.Api.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterUserDTO userDTO)
         {
-            var result = await _authService.RegisterUser(userDTO);
+            try
+            {
+                var result = await _authService.RegisterUser(userDTO);
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch(Exception)
+            { 
+                return StatusCode(500,
+                    new
+                    {
+                        Message ="Something went wrong while registeringuser."
+                    }
+                );
+            }
+           
         }
 
         //Login API
         [HttpPost("login")] 
         public async Task<IActionResult> Login(LoginUserDTO userDTO)
         {
-            var result = await _authService.LoginUser(userDTO);
+            try
+            {
+                var result = await _authService.LoginUser(userDTO);
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch(Exception)
+            {
+                return StatusCode(500,
+                   new
+                   {
+                       Message ="Someting went wrong while logging in."
+                   }
+                );
+            }
+         
         }
     }
 }
